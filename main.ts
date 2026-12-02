@@ -29,10 +29,13 @@ const MAX_CHARS = 1000;
 // It also guards the recipe's completeness: all five pound ingredients
 // in pounds and grams, oven and pan, timings and doneness signs, two
 // variations and three tips, so a trimmed line can never pass quietly.
+// Characters are counted as code points, the way the sealed scorer
+// counts them, so the gate and the grade can never disagree on length.
 function checkRecipe(text: string, where: string): void {
-  if (text.length < 1 || text.length > MAX_CHARS) {
+  const chars = [...text].length;
+  if (chars < 1 || chars > MAX_CHARS) {
     throw new Error(
-      `${where}: recipe must be 1-${MAX_CHARS} characters, got ${text.length}`,
+      `${where}: recipe must be 1-${MAX_CHARS} characters, got ${chars}`,
     );
   }
   if (text.trim().length === 0) {
@@ -82,4 +85,4 @@ if (onDisk !== RECIPE) {
   throw new Error("written recipe does not match the checked recipe");
 }
 
-console.log(`wrote ${OUTPUT_PATH} (${RECIPE.length} characters)`);
+console.log(`wrote ${OUTPUT_PATH} (${[...RECIPE].length} characters)`);
