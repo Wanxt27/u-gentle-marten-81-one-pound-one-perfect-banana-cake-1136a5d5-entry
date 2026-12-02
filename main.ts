@@ -26,6 +26,9 @@ const OUTPUT_PATH = join(OUTPUT_DIR, "entry.txt");
 const MAX_CHARS = 1000;
 
 // The gate the bounty seals: 1-1000 characters, real text, plain ASCII.
+// It also guards the recipe's completeness: all five pound ingredients
+// in pounds and grams, oven and pan, timings and doneness signs, two
+// variations and three tips, so a trimmed line can never pass quietly.
 function checkRecipe(text: string, where: string): void {
   if (text.length < 1 || text.length > MAX_CHARS) {
     throw new Error(
@@ -39,6 +42,31 @@ function checkRecipe(text: string, where: string): void {
     throw new Error(
       `${where}: recipe must be plain ASCII, so bytes and characters agree`,
     );
+  }
+  for (const need of [
+    "1 lb (454 g) each",
+    "plain flour",
+    "soft butter",
+    "caster sugar",
+    "eggs",
+    "very ripe bananas",
+    "180C",
+    "loaf tin",
+    "skewer comes out clean",
+    "VARIATIONS:",
+    "TIPS:",
+  ]) {
+    if (!text.includes(need)) {
+      throw new Error(`${where}: recipe must keep ${JSON.stringify(need)}`);
+    }
+  }
+  if ((text.match(/VARIATIONS:/g) ?? []).length !== 1) {
+    throw new Error(`${where}: recipe must hold exactly two variations`);
+  }
+  for (const tip of ["(1)", "(2)", "(3)"]) {
+    if (!text.includes(tip)) {
+      throw new Error(`${where}: recipe must hold three numbered tips`);
+    }
   }
 }
 
